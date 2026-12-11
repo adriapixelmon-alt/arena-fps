@@ -515,7 +515,7 @@ function kitMat(k,m){const key=k+'_'+m.name;if(!KG[key]){const A=kitAxes(),g=m.g
   c.setHex(col);C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}
  g.setAttribute('color',new THREE.BufferAttribute(C,3));KG[key]={g,mt:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,skinning:true,normalMap:m.material.normalMap||null})}}return KG[key]}
 function skClone(src){const sm=new Map(),cm=new Map(),c=src.clone();(function p(a,b){sm.set(b,a);cm.set(a,b);for(let i=0;i<a.children.length;i++)p(a.children[i],b.children[i])})(src,c);c.traverse(n=>{if(!n.isSkinnedMesh)return;const s0=sm.get(n);n.skeleton=s0.skeleton.clone();n.bindMatrix.copy(s0.bindMatrix);n.skeleton.bones=s0.skeleton.bones.map(b=>cm.get(b));n.bind(n.skeleton,n.bindMatrix)});return c}
-function glbify(o){const k=o.g.userData.kit|0,c=skClone(GLBRAW.scene),W=new THREE.Group();c.rotation.y=Math.PI;W.add(c);let bx=new THREE.Box3().setFromObject(W);c.scale.multiplyScalar(1.8/(bx.max.y-bx.min.y));bx=new THREE.Box3().setFromObject(W);c.position.y-=bx.min.y;
+function glbify(o){if((o.g.userData.kit|0)>=1&&(o.g.userData.kit|0)<=3){o.g.userData.glb=1;return}const k=o.g.userData.kit|0,c=skClone(GLBRAW.scene),W=new THREE.Group();c.rotation.y=Math.PI;W.add(c);let bx=new THREE.Box3().setFromObject(W);c.scale.multiplyScalar(1.8/(bx.max.y-bx.min.y));bx=new THREE.Box3().setFromObject(W);c.position.y-=bx.min.y;
  c.traverse(m=>{if(!m.isMesh)return;m.frustumCulled=false;m.castShadow=true;m.raycast=()=>{};if(k>=1&&k<=3&&!/visor/i.test(m.name)){const q=kitMat(k,m);m.geometry=q.g;m.material=q.mt;return}if(k){m.material=m.material.clone();if(/visor/i.test(m.name)){if(k===4){m.material.color=new THREE.Color(0x00e5ff);m.material.emissive=new THREE.Color(0x00b8ff);m.material.emissiveIntensity=1.4}else m.material.color=new THREE.Color(0x111111)}else m.material.color=new THREE.Color(KT[k])}});
  const mx=new THREE.AnimationMixer(c),A={};GLBRAW.animations.forEach(an=>{const ac=mx.clipAction(an);ac.play();ac.setEffectiveWeight(0);A[an.name.toLowerCase()]=ac});
  o.g.traverse(m=>{if(m.isMesh)m.visible=false});o.g.add(W);o.g.userData.glb={mx,A}}
@@ -1030,7 +1030,12 @@ function weave(x,w,h){x.globalAlpha=.07;for(let i=0;i<w;i+=2){x.fillStyle=i%4?'#
 function kitMats(k){if(KC[k])return KC[k];const K=KITS[k],M=(map,r)=>new THREE.MeshStandardMaterial({map,roughness:r||.8});
  const jer=cvs(512,256,(x,w,h)=>{x.fillStyle=K.jb;x.fillRect(0,0,w,h);if(K.stripe){x.fillStyle=K.stripe;for(let i=0;i<7;i+=2)x.fillRect(i*w/7,0,w/7+1,h)}
   x.fillStyle=K.jt;x.fillRect(0,0,w,26);x.fillRect(0,h-12,w,12);weave(x,w,h);x.textAlign='center';x.fillStyle=K.num;
-  x.font='bold 24px system-ui';x.fillText(K.txt,w/2,76);x.font='bold 22px system-ui';x.fillText(K.txt,0,90);x.fillText(K.txt,w,90);x.font='bold 120px system-ui';x.fillText('10',0,205);x.fillText('10',w,205)});
+  x.font='bold 24px system-ui';x.fillText(K.txt,w/2,76);const NO=({1:'9',2:'10',3:'10'})[k]||'10';x.font='bold 120px system-ui';x.fillText(NO,0,205);x.fillText(NO,w,205);
+  x.fillStyle=K.jt;x.beginPath();x.moveTo(w/2-26,0);x.lineTo(w/2+26,0);x.lineTo(w/2,34);x.closePath();x.fill();x.fillStyle=K.jb;x.beginPath();x.moveTo(w/2-16,0);x.lineTo(w/2+16,0);x.lineTo(w/2,22);x.closePath();x.fill();
+  x.fillStyle=K.jt;[w/4,w*3/4].forEach(sx=>x.fillRect(sx-5,26,10,h-38));
+  const ex=w/2-58,ey=58;x.fillStyle=K.jt;x.beginPath();x.moveTo(ex-15,ey-17);x.lineTo(ex+15,ey-17);x.lineTo(ex+15,ey+2);x.quadraticCurveTo(ex+15,ey+16,ex,ey+23);x.quadraticCurveTo(ex-15,ey+16,ex-15,ey+2);x.closePath();x.fill();
+  x.fillStyle=K.c1;x.beginPath();x.arc(ex,ey,9,0,7);x.fill();x.fillStyle=K.jb;x.font='bold 12px system-ui';x.fillText('★',ex,ey+4);x.fillStyle=K.num;x.font='bold 9px system-ui';x.fillText(K.txt.slice(0,3),ex,ey-19);
+  x.fillStyle=K.num;x.font='bold 30px system-ui';x.fillText(NO,w/2+58,70);x.font='bold 20px system-ui';x.fillText(K.txt,0,112);x.fillText(K.txt,w,112)});
  jer.wrapS=THREE.RepeatWrapping;jer.offset.x=.5;
  const slv=cvs(128,64,(x,w,h)=>{x.fillStyle=K.jb;x.fillRect(0,0,w,h);if(K.stripe){x.fillStyle=K.stripe;for(let i=0;i<7;i+=2)x.fillRect(i*w/7,0,w/7+1,h)}x.fillStyle=K.jt;x.fillRect(0,h-12,w,12);weave(x,w,h)});
  const sho=cvs(512,128,(x,w,h)=>{x.fillStyle=K.sh;x.fillRect(0,0,w,h);x.fillStyle=K.st;x.fillRect(w/4-5,0,10,h);x.fillRect(w*3/4-5,0,10,h);weave(x,w,h)});
@@ -1041,7 +1046,7 @@ function kitOnSoldier(i,op){const KM=kitMats(op.kit),H=buildSoldier(i,op),low=ne
  H.lg.forEach(l=>{l.k.traverse(m=>low.add(m));l.f.traverse(m=>ft.add(m))});if(H.ug)H.ug.traverse(m=>arm.add(m));
  H.g.traverse(m=>{if(m.isMesh&&m.userData.head)hd.add(m);if(m.isMesh&&m.material&&m.material.userData.r==='sk')skm=m.material});
  const L=[];H.g.traverse(m=>{if(m.isMesh)L.push(m)});
- L.forEach(m=>{const r=m.material&&m.material.userData.r;if(!r||r==='sk'||hd.has(m))return;
+ L.forEach(m=>{const r=m.material&&m.material.userData.r;if(hd.has(m)&&(r==='l'||r==='k')){m.visible=false;return}if(!r||r==='sk'||hd.has(m))return;
   if(r==='u')m.material=KM.jer;else if(r==='s')m.material=KM.slv;
   else if(r==='b')m.material=ft.has(m)?KM.cl:KM.sok;
   else if(r==='p')m.material=low.has(m)?KM.sok:(m.position.y>.5?KM.sho:skm);
